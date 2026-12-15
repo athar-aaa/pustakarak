@@ -1,0 +1,427 @@
+{
+ "crop_basis": [
+  1500,
+  2000
+ ],
+ "_note": "spine_crop = kotak [x0, y0, x1, y1] area punggung buku pada foto SPINE, dalam ukuran tampilan 1500x2000. shelf = tingkat rak (1 atas, 2 bawah).",
+ "books": [
+  {
+   "id": 1,
+   "slug": "technical-drawings",
+   "title": "Technical Drawings",
+   "author": "ISO",
+   "shelf": 1,
+   "raw": "technical drawings SPINE.JPG",
+   "spine_crop": [
+    748,
+    40,
+    908,
+    1950
+   ],
+   "cover": "technical-drawings.jpg",
+   "genre": "Teknik",
+   "year": 2009,
+   "publisher": "ISO (International Organization for Standardization)",
+   "synopsis": "Kumpulan standar ISO tentang prinsip umum gambar teknik: format dan tata letak lembar gambar, jenis garis, skala, metode proyeksi, serta aturan penulisan dimensi dan toleransi. Dipakai sebagai rujukan di perkuliahan menggambar teknik."
+  },
+  {
+   "id": 2,
+   "slug": "intelligent-investor",
+   "title": "The Intelligent Investor",
+   "author": "Benjamin Graham",
+   "shelf": 1,
+   "raw": "the intelligent investor SPINE.JPG",
+   "spine_crop": [
+    545,
+    125,
+    905,
+    1950
+   ],
+   "cover": "intelligent-investor.jpg",
+   "genre": "Keuangan & Investasi",
+   "year": 1949,
+   "publisher": "Akademika",
+   "synopsis": "Buku klasik tentang investasi nilai (value investing). Graham membedakan investor defensif dan investor aktif, memperkenalkan konsep margin of safety, dan menekankan disiplin menghadapi naik-turunnya pasar. Edisi ini dilengkapi komentar Jason Zweig untuk konteks pasar modern."
+  },
+  {
+   "id": 3,
+   "slug": "buku-pintar-ielts",
+   "title": "Buku Pintar IELTS",
+   "author": "Institute of English Language Training",
+   "shelf": 1,
+   "raw": "buku pintar ielts SPINE.JPG",
+   "spine_crop": [
+    752,
+    145,
+    868,
+    1985
+   ],
+   "cover": "buku-pintar-ielts.jpg",
+   "genre": "Bahasa Inggris",
+   "year": null,
+   "publisher": "Bentang",
+   "synopsis": "Panduan persiapan tes IELTS yang berisi ringkasan materi dan latihan keempat keterampilan (listening, reading, writing, speaking), contoh soal yang sering diujikan, serta tips untuk tes berbasis kertas maupun komputer."
+  },
+  {
+   "id": 4,
+   "slug": "hp-azkaban",
+   "title": "Harry Potter and the Prisoner of Azkaban",
+   "author": "J.K. Rowling",
+   "shelf": 1,
+   "raw": "harry potter and the prisoner of azkaban SPINE.JPG",
+   "spine_crop": [
+    620,
+    65,
+    912,
+    1940
+   ],
+   "cover": "hp-azkaban.jpg",
+   "genre": "Fiksi Fantasi",
+   "year": 1999,
+   "publisher": "Bloomsbury",
+   "synopsis": "Tahun ketiga Harry di Hogwarts dibayangi kabar kaburnya Sirius Black dari penjara Azkaban, yang konon mengincar Harry. Di tengah penjagaan para Dementor, Harry belajar mantra Patronus dan menemukan kebenaran tentang masa lalu orang tuanya."
+  },
+  {
+   "id": 5,
+   "slug": "crime-and-punishment",
+   "title": "Crime and Punishment",
+   "author": "Fyodor Dostoevsky",
+   "shelf": 1,
+   "raw": "crime and punishment SPINE.JPG",
+   "spine_crop": [
+    594,
+    38,
+    860,
+    1987
+   ],
+   "cover": "crime-and-punishment.jpg",
+   "genre": "Sastra Klasik",
+   "year": 1866,
+   "publisher": "Wordsworth Classics",
+   "synopsis": "Raskolnikov, mahasiswa miskin di Sankt-Peterburg, meyakini dirinya berhak melanggar moral demi tujuan besar lalu melakukan pembunuhan. Novel ini mengikuti pergulatan batin, rasa bersalah, dan kejaran penyidik Porfiry hingga ia menghadapi akibat perbuatannya."
+  },
+  {
+   "id": 6,
+   "slug": "hp-goblet",
+   "title": "Harry Potter and the Goblet of Fire",
+   "author": "J.K. Rowling",
+   "shelf": 1,
+   "raw": "harry potter and the goblet of fire SPINE.JPG",
+   "spine_crop": [
+    628,
+    398,
+    878,
+    1965
+   ],
+   "cover": "hp-goblet.jpg",
+   "genre": "Fiksi Fantasi",
+   "year": 2000,
+   "publisher": "Bloomsbury",
+   "synopsis": "Hogwarts menjadi tuan rumah Turnamen Triwizard, dan nama Harry secara misterius keluar dari Piala Api meski ia belum cukup umur. Harry harus melewati tiga tugas berbahaya, sementara kekuatan gelap diam-diam bersiap bangkit."
+  },
+  {
+   "id": 7,
+   "slug": "psychology-of-money",
+   "title": "The Psychology of Money",
+   "author": "Morgan Housel",
+   "shelf": 1,
+   "raw": "the psychology of money SPINE.JPG",
+   "spine_crop": [
+    708,
+    98,
+    888,
+    1940
+   ],
+   "cover": "psychology-of-money.jpg",
+   "genre": "Keuangan & Investasi",
+   "year": 2020,
+   "publisher": "Baca",
+   "synopsis": "Kumpulan esai pendek tentang bagaimana perilaku, bukan kecerdasan, menentukan keberhasilan finansial. Housel membahas peran keberuntungan, kekuatan bunga majemuk, arti cukup, dan mengapa menabung tanpa tujuan khusus tetap penting."
+  },
+  {
+   "id": 8,
+   "slug": "top-master-toefl",
+   "title": "Top Master TOEFL",
+   "author": "A. Fikrie",
+   "shelf": 1,
+   "raw": "top master toefl SPINE.JPG",
+   "spine_crop": [
+    642,
+    50,
+    862,
+    1960
+   ],
+   "cover": "top-master-toefl.jpg",
+   "genre": "Bahasa Inggris",
+   "year": null,
+   "publisher": "Grasindo",
+   "synopsis": "Buku persiapan TOEFL yang berfokus pada bagian grammar (structure and written expression). Berisi panduan dan tips untuk TOEFL PBT, CBT, dan iBT, materi tata bahasa dasar, serta tambahan sekitar 300 soal latihan."
+  },
+  {
+   "id": 9,
+   "slug": "richest-man-babylon",
+   "title": "The Richest Man in Babylon",
+   "author": "George S. Clason",
+   "shelf": 1,
+   "raw": "the richest man in babylon SPINE.JPG",
+   "spine_crop": [
+    736,
+    98,
+    856,
+    1958
+   ],
+   "cover": "richest-man-babylon.jpg",
+   "genre": "Keuangan & Investasi",
+   "year": 1926,
+   "publisher": "Gramedia Pustaka Utama",
+   "synopsis": "Lewat kisah-kisah perumpamaan berlatar Babilonia kuno, buku ini menyampaikan prinsip dasar mengelola uang: sisihkan sebagian penghasilan, kendalikan pengeluaran, buat uang bekerja, dan lindungi harta dari kerugian."
+  },
+  {
+   "id": 10,
+   "slug": "mudah-belajar-python",
+   "title": "Mudah Belajar Python",
+   "author": "Budi Raharjo",
+   "shelf": 1,
+   "raw": "mudah belajar python SPINE.JPG",
+   "spine_crop": [
+    658,
+    28,
+    884,
+    1985
+   ],
+   "cover": "mudah-belajar-python.jpg",
+   "genre": "Komputer & Pemrograman",
+   "year": null,
+   "publisher": "Informatika",
+   "synopsis": "Pengantar pemrograman Python dari dasar: tipe data, struktur kontrol, fungsi, pemrograman berorientasi objek, pengolahan file dan database, hingga membuat GUI (Tkinter, PyQt, wxPython) dan aplikasi web dengan Flask."
+  },
+  {
+   "id": 11,
+   "slug": "kursus-singkat-bisnis",
+   "title": "Kursus Singkat Bahasa Inggris Bisnis",
+   "author": "N. S. Bramadi",
+   "shelf": 2,
+   "raw": "kursus singkat bahasa inggris bisnis SPINE.JPG",
+   "spine_crop": [
+    637,
+    42,
+    778,
+    1962
+   ],
+   "cover": "kursus-singkat-bisnis.jpg",
+   "genre": "Bahasa Inggris",
+   "year": null,
+   "publisher": "BIP (Kelompok Gramedia)",
+   "synopsis": "Panduan ringkas bahasa Inggris untuk keperluan kerja dan bisnis, seperti korespondensi, percakapan di kantor, rapat, dan presentasi, disertai kosakata dan contoh ungkapan yang sering dipakai."
+  },
+  {
+   "id": 12,
+   "slug": "never-split-the-difference",
+   "title": "Never Split the Difference",
+   "author": "Chris Voss, Tahl Raz",
+   "shelf": 2,
+   "raw": "never split the difference SPINE.JPG",
+   "spine_crop": [
+    668,
+    122,
+    828,
+    1962
+   ],
+   "cover": "never-split-the-difference.jpg",
+   "genre": "Bisnis & Pengembangan Diri",
+   "year": 2016,
+   "publisher": null,
+   "synopsis": "Mantan negosiator penyanderaan FBI membagikan teknik negosiasi yang ia pakai di lapangan: empati taktis, mirroring, labeling, pertanyaan terkalibrasi, dan mengapa jawaban 'tidak' justru membuka percakapan."
+  },
+  {
+   "id": 13,
+   "slug": "project-hail-mary",
+   "title": "Project Hail Mary",
+   "author": "Andy Weir",
+   "shelf": 2,
+   "raw": "project hail mary SPINE.JPG",
+   "spine_crop": [
+    602,
+    198,
+    838,
+    1942
+   ],
+   "cover": "project-hail-mary.jpg",
+   "genre": "Fiksi Ilmiah",
+   "year": 2021,
+   "publisher": null,
+   "synopsis": "Ryland Grace terbangun sendirian di pesawat antariksa tanpa ingatan tentang siapa dirinya. Perlahan ia sadar sedang menjalankan misi terakhir untuk menyelamatkan Bumi dari zat yang meredupkan Matahari, dan ternyata ia tidak benar-benar sendirian."
+  },
+  {
+   "id": 14,
+   "slug": "meditations",
+   "title": "Meditations",
+   "author": "Marcus Aurelius",
+   "shelf": 2,
+   "raw": "meditations SPINE.JPG",
+   "spine_crop": [
+    692,
+    72,
+    878,
+    1982
+   ],
+   "cover": "meditations.jpg",
+   "genre": "Filsafat",
+   "year": "170–180 M",
+   "publisher": "Penguin Classics",
+   "synopsis": "Catatan pribadi Kaisar Romawi Marcus Aurelius yang ditulis untuk dirinya sendiri. Berisi renungan Stoik tentang menerima hal yang di luar kendali, bertindak adil, menghadapi kematian, dan menjaga ketenangan batin."
+  },
+  {
+   "id": 15,
+   "slug": "homage-to-catalonia",
+   "title": "Homage to Catalonia",
+   "author": "George Orwell",
+   "shelf": 2,
+   "raw": "homage to catalonia SPINE.JPG",
+   "spine_crop": [
+    657,
+    68,
+    798,
+    1878
+   ],
+   "cover": "homage-to-catalonia.jpg",
+   "genre": "Memoar & Sejarah",
+   "year": 1938,
+   "publisher": "Norris Classics",
+   "synopsis": "Kesaksian Orwell sebagai sukarelawan milisi POUM dalam Perang Saudara Spanyol: kehidupan di parit, pertikaian antarfaksi kiri di Barcelona, hingga luka tembak yang dialaminya dan pelariannya dari Spanyol."
+  },
+  {
+   "id": 16,
+   "slug": "my-inventions",
+   "title": "My Inventions",
+   "author": "Nikola Tesla",
+   "shelf": 2,
+   "raw": "my inventions SPINE.JPG",
+   "spine_crop": [
+    697,
+    48,
+    768,
+    1902
+   ],
+   "cover": "my-inventions.jpg",
+   "genre": "Memoar & Sejarah",
+   "year": 1919,
+   "publisher": "Norris Classics",
+   "synopsis": "Otobiografi singkat Nikola Tesla yang awalnya terbit bersambung di majalah. Tesla menceritakan masa kecilnya, cara ia membayangkan mesin secara utuh di kepala, dan kisah di balik penemuan motor arus bolak-balik."
+  },
+  {
+   "id": 17,
+   "slug": "computer-networking",
+   "title": "Computer Networking",
+   "author": "James F. Kurose, Keith W. Ross",
+   "shelf": 2,
+   "raw": "computer networking a top-down approach SPINE.JPG",
+   "spine_crop": [
+    565,
+    255,
+    832,
+    1960
+   ],
+   "cover": "computer-networking.jpg",
+   "genre": "Komputer & Pemrograman",
+   "year": 2017,
+   "publisher": "Pearson",
+   "synopsis": "Buku teks jaringan komputer yang membahas protokol dari lapisan aplikasi turun ke lapisan transport, jaringan, link, dan fisik: HTTP, DNS, TCP/UDP, routing IP, Ethernet, jaringan nirkabel, serta keamanan jaringan."
+  },
+  {
+   "id": 18,
+   "slug": "hp-chamber",
+   "title": "Harry Potter and the Chamber of Secrets",
+   "author": "J.K. Rowling",
+   "shelf": 2,
+   "raw": "harry potter and the chamber of secrets SPINE.JPG",
+   "spine_crop": [
+    718,
+    18,
+    972,
+    1962
+   ],
+   "cover": "hp-chamber.jpg",
+   "genre": "Fiksi Fantasi",
+   "year": 1998,
+   "publisher": "Bloomsbury",
+   "synopsis": "Di tahun kedua Harry, murid-murid Hogwarts mendadak ditemukan membatu dan pesan misterius muncul di dinding: Kamar Rahasia telah dibuka. Harry, Ron, dan Hermione menelusuri siapa pewaris Slytherin sebelum korban berikutnya jatuh."
+  },
+  {
+   "id": 19,
+   "slug": "hp-philosopher",
+   "title": "Harry Potter and the Philosopher's Stone",
+   "author": "J.K. Rowling",
+   "shelf": 2,
+   "raw": "harry potter and the philosopher stone SPINE.JPG",
+   "spine_crop": [
+    708,
+    168,
+    892,
+    1932
+   ],
+   "cover": "hp-philosopher.jpg",
+   "genre": "Fiksi Fantasi",
+   "year": 1997,
+   "publisher": "Bloomsbury",
+   "synopsis": "Pada ulang tahunnya yang kesebelas, Harry mengetahui bahwa ia seorang penyihir dan diundang ke Sekolah Sihir Hogwarts. Bersama sahabat barunya ia mengungkap rahasia Batu Bertuah yang disembunyikan di sekolah itu."
+  },
+  {
+   "id": 20,
+   "slug": "electrical-engineering",
+   "title": "Principles and Applications of Electrical Engineering",
+   "author": "Giorgio Rizzoni, James Kearns",
+   "shelf": 2,
+   "raw": "principles and applications of electrical engineering SPINE.JPG",
+   "spine_crop": [
+    603,
+    125,
+    882,
+    1935
+   ],
+   "cover": "electrical-engineering.jpg",
+   "genre": "Teknik",
+   "year": null,
+   "publisher": "McGraw-Hill (International Edition)",
+   "synopsis": "Buku teks teknik elektro untuk mahasiswa non-elektro: analisis rangkaian DC dan AC, elektronika analog dan digital, mesin listrik, serta sistem instrumentasi, dengan contoh aplikasi di bidang mesin dan industri."
+  },
+  {
+   "id": 21,
+   "slug": "groover-manufacturing",
+   "title": "Groover's Principles of Modern Manufacturing",
+   "author": "Mikell P. Groover",
+   "shelf": 2,
+   "raw": "grovers principles of modern manufacturing SPINE.JPG",
+   "spine_crop": [
+    628,
+    72,
+    803,
+    1958
+   ],
+   "cover": "groover-manufacturing.jpg",
+   "genre": "Teknik",
+   "year": null,
+   "publisher": "Wiley",
+   "synopsis": "Buku teks proses manufaktur yang membahas sifat material teknik, proses pengecoran, pembentukan, pemesinan, penyambungan, dan pemrosesan permukaan, hingga sistem produksi serta kendali kualitas."
+  },
+  {
+   "id": 22,
+   "slug": "langsung-lancar",
+   "title": "Langsung Lancar Percakapan Sehari-hari Bahasa Inggris",
+   "author": "Akhmad Zakky, M.Hum.",
+   "shelf": 2,
+   "raw": "langsung lancar SPINE.JPG",
+   "spine_crop": [
+    702,
+    152,
+    912,
+    1958
+   ],
+   "cover": "langsung-lancar.jpg",
+   "genre": "Bahasa Inggris",
+   "year": null,
+   "publisher": null,
+   "synopsis": "Buku praktis percakapan bahasa Inggris sehari-hari, formal dan informal, dilengkapi idiom dan ungkapan per tema, ringkasan 16 tenses dengan contoh kalimat, serta daftar regular dan irregular verb."
+  }
+ ]
+}
