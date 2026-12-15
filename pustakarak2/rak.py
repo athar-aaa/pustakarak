@@ -71,7 +71,8 @@ def kotak_wajar(H, ref_size, scene_size):
 
 def cocokkan(ref, scene):
     src, dst = ratio_test(ref, scene)
-    hasil = {'good': len(src), 'inlier': 0, 'found': False, 'poly': None, 'src': src, 'dst': dst, 'mask': None}
+    hasil = {'good': len(src), 'inlier': 0, 'found': False, 'poly': None, 'src': src, 'dst': dst, 'mask': None,
+             'galat': None}
     if len(src) < 4:
         return hasil
     H, mask = cv2.findHomography(src, dst, cv2.RANSAC, 5.0, maxIters=2000, confidence=0.995)
@@ -79,7 +80,9 @@ def cocokkan(ref, scene):
         return hasil
     mask = mask.ravel().astype(bool)
     ok, poly = kotak_wajar(H, ref['size'], scene['size'])
-    hasil.update(inlier=int(mask.sum()), mask=mask, poly=poly)
+    proyeksi = cv2.perspectiveTransform(src[mask].reshape(-1, 1, 2), H).reshape(-1, 2)
+    galat = float(np.linalg.norm(proyeksi - dst[mask], axis=1).mean()) if mask.any() else None
+    hasil.update(inlier=int(mask.sum()), mask=mask, poly=poly, galat=galat)
     hasil['found'] = ok and mask.sum() >= MIN_INLIER
     return hasil
 

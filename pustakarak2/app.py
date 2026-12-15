@@ -1,57 +1,58 @@
-import hashlib
+import base64
 import html
 import json
 import os
 import pickle
+import time
+from urllib.parse import urlencode
 
 import cv2
 import numpy as np
 import streamlit as st
 
 import rak
+import seg as sg
 
 DIR = os.path.dirname(os.path.abspath(__file__))
 MODEL = os.path.join(DIR, 'model2')
+FONT = os.path.join(DIR, 'static')
 
-st.set_page_config(page_title='PustakaRak', page_icon=':material/menu_book:', layout='wide')
+KAMERA = [
+    {'id': 'rak-a-1', 'label': 'Rak A, tingkat 1 (atas)', 'rack': 'A', 'tier': 1, 'awal': 'rak buku tingkat 1'},
+    {'id': 'rak-a-2', 'label': 'Rak A, tingkat 2 (bawah)', 'rack': 'A', 'tier': 2, 'awal': 'rak buku tingkat 2'},
+]
 
-st.markdown("""
-<style>
-.block-container {max-width: 1120px; padding-top: 2.6rem; padding-bottom: 4rem;}
-header[data-testid="stHeader"] {background: transparent;}
-h1, h2, h3 {letter-spacing: -0.01em;}
-.eyebrow {font-family: 'IBM Plex Mono', monospace; font-size: .72rem; letter-spacing: .14em;
-          text-transform: uppercase; color: #8A867C; margin-bottom: .2rem;}
-.brand {font-family: Fraunces, serif; font-size: 2.6rem; font-weight: 600; line-height: 1.1; margin: 0;}
-.lead {color: #5F5B52; margin: .4rem 0 1.6rem; max-width: 640px;}
-.rule {border: 0; border-top: 1px solid #E2DED3; margin: .4rem 0 1.4rem;}
-.book-title {font-family: Fraunces, serif; font-size: 1.45rem; font-weight: 600; line-height: 1.25; margin: .9rem 0 .15rem;}
-.book-author {color: #5F5B52; margin-bottom: .9rem;}
-.meta {display: grid; grid-template-columns: 72px 1fr; row-gap: .3rem; font-size: .88rem; margin-bottom: .9rem;}
-.meta span:nth-child(odd) {color: #8A867C;}
-.synopsis {font-size: .88rem; color: #4A473F; line-height: 1.55;}
-.status {display: flex; align-items: center; gap: .55rem; font-size: 1.05rem; margin-bottom: .9rem;}
-.dot {width: 9px; height: 9px; border-radius: 50%; display: inline-block;}
-.stats {display: flex; gap: 2.2rem; margin: 0 0 1rem; padding: .8rem 0; border-top: 1px solid #E2DED3;
-        border-bottom: 1px solid #E2DED3;}
-.stat b {display: block; font-family: 'IBM Plex Mono', monospace; font-weight: 400; font-size: 1.35rem;}
-.stat span {font-size: .75rem; color: #8A867C;}
-.cover-caption {font-size: .82rem; line-height: 1.35; margin: .35rem 0 1.4rem;}
-.cover-caption small {color: #8A867C;}
-.shelf-list {columns: 2; font-size: .88rem; line-height: 1.8;}
-.shelf-list b {font-family: 'IBM Plex Mono', monospace; font-weight: 400; color: #8A867C; margin-right: .4rem;}
-[data-testid="stImage"] img {border-radius: 4px;}
-.footer {margin-top: 3rem; font-size: .75rem; color: #8A867C;}
-</style>
-""", unsafe_allow_html=True)
+st.set_page_config(page_title='Pustaka Rak', layout='wide')
 
 
+# data
 @st.cache_resource
-def muat_model():
+def muat():
     with open(f'{MODEL}/features2.pkl', 'rb') as f:
         model = pickle.load(f)
     books = {b['id']: b for b in json.load(open(f'{MODEL}/books.json', encoding='utf-8'))['books']}
-    return model, books
+    meta = json.load(open(os.path.join(DIR, 'metadata.json'), encoding='utf-8'))
+    for b in books.values():
+        m = meta['books'].get(b['slug'], {})
+        b.update({k: m.get(k) for k in ('subtitle', 'publisher', 'edition', 'language', 'year_label')})
+        b['genre'] = m.get('genre') or b.get('genre')
+        b['year'] = m.get('year')
+        b['synopsis'] = m.get('synopsis') or b.get('synopsis')
+    return model, books, meta['genres']
+
+
+@st.cache_resource
+def kamera_state():
+    # foto terbaru tiap kamera, dipakai bersama oleh semua pengunjung (seperti server)
+    return {c['id']: {'sumber': c['awal'], 'diganti': None} for c in KAMERA}
+
+
+@st.cache_resource(max_entries=12)
+def analisis(sumber):
+    img = gambar(f'{MODEL}/contoh/{sumber}.jpg')
+    kecil = rak.perkecil(img)
+    fitur = rak.ekstrak(rak.ke_abu(kecil), 'sift')
+    return {'img': kecil, 'fitur': fitur, 'seg': sg.segmentasi(kecil), 'audit': rak.audit(model, fitur)}
 
 
 @st.cache_data
@@ -59,153 +60,324 @@ def gambar(path):
     return cv2.imdecode(np.fromfile(path, np.uint8), cv2.IMREAD_COLOR)
 
 
-@st.cache_resource(max_entries=5, show_spinner='Membaca foto rak...')
-def analisis(key, _img, metode):
-    kecil = rak.perkecil(_img)
-    fitur = rak.ekstrak(rak.ke_abu(kecil), metode)
-    return kecil, fitur, rak.audit(model, fitur, metode)
+def data_url(img, max_side=1400, q=82):
+    h, w = img.shape[:2]
+    s = min(1.0, max_side / max(h, w))
+    if s < 1:
+        img = cv2.resize(img, (int(w * s), int(h * s)), interpolation=cv2.INTER_AREA)
+    ok, buf = cv2.imencode('.jpg', img, [cv2.IMWRITE_JPEG_QUALITY, q])
+    return 'data:image/jpeg;base64,' + base64.b64encode(buf).decode()
 
 
 @st.cache_data
-def sampul(path):
-    # potong tengah ke rasio 2:3 supaya grid katalog rapi
-    img = gambar(path)
-    h, w = img.shape[:2]
-    if h / w > 1.5:
-        y = int((h - 1.5 * w) / 2)
-        img = img[y:y + int(1.5 * w)]
-    else:
-        x = int((w - h / 1.5) / 2)
-        img = img[:, x:x + int(h / 1.5)]
-    return cv2.resize(img, (300, 450), interpolation=cv2.INTER_AREA)
+def sampul(slug, lebar=340):
+    return data_url(gambar(f'{MODEL}/covers/{slug}.jpg'), max_side=int(lebar * 1.5), q=80)
 
 
-def rgb(img):
-    return cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
+@st.cache_data
+def css():
+    def font(nama, file, weight, style='normal'):
+        path = os.path.join(FONT, file)
+        if not os.path.exists(path):
+            return ''
+        b64 = base64.b64encode(open(path, 'rb').read()).decode()
+        return (f'@font-face {{ font-family: "{nama}"; src: url(data:font/woff2;base64,{b64}) format("woff2"); '
+                f'font-weight: {weight}; font-style: {style}; font-display: swap; }}\n')
+    fonts = (font('Fraunces', 'fraunces-latin-400-normal.woff2', 400)
+             + font('Fraunces', 'fraunces-latin-600-normal.woff2', 600)
+             + font('Fraunces', 'fraunces-latin-400-italic.woff2', 400, 'italic')
+             + font('Plex', 'ibm-plex-sans-latin-400-normal.woff2', 400)
+             + font('Plex', 'ibm-plex-sans-latin-500-normal.woff2', 500)
+             + font('Plex', 'ibm-plex-sans-latin-600-normal.woff2', 600)
+             + font('PlexMono', 'ibm-plex-mono-latin-400-normal.woff2', 400))
+    return '<style>' + fonts + open(os.path.join(DIR, 'style.css'), encoding='utf-8').read() + '</style>'
+
+
+def html_md(teks):
+    # rapatkan html supaya tidak dibaca markdown sebagai blok kode
+    st.markdown(''.join(baris.strip() for baris in teks.splitlines()), unsafe_allow_html=True)
 
 
 def esc(x):
-    return html.escape(str(x)) if x is not None else '-'
+    return html.escape(str(x))
 
 
-model, books = muat_model()
-urut = sorted(books.values(), key=lambda b: b['title'].lower().removeprefix('the '))
+def sort_key(title):
+    t = title.lower()
+    for a in ('the ', 'a ', 'an '):
+        if t.startswith(a):
+            return t[len(a):]
+    return t
 
-# header
-st.markdown("""
-<div class="eyebrow">Perpustakaan · Rak A</div>
-<div class="brand">PustakaRak</div>
-<p class="lead">Pilih buku, lalu lihat letaknya di foto rak. Pencocokan memakai fitur SIFT/ORB,
-ratio test, dan RANSAC, tanpa deep learning.</p>
-""", unsafe_allow_html=True)
 
-c1, c2, c3 = st.columns([1.3, 1.6, .7], gap='medium')
-with c1:
-    sumber = st.segmented_control('Foto rak', ['Contoh', 'Unggah', 'Kamera'], default='Contoh')
-    foto = None
-    if sumber == 'Unggah':
-        up = st.file_uploader('Foto rak', type=['jpg', 'jpeg', 'png'], label_visibility='collapsed')
-        if up:
-            foto = cv2.imdecode(np.frombuffer(up.getvalue(), np.uint8), cv2.IMREAD_COLOR)
-    elif sumber == 'Kamera':
-        shot = st.camera_input('Foto rak', label_visibility='collapsed')
-        if shot:
-            foto = cv2.imdecode(np.frombuffer(shot.getvalue(), np.uint8), cv2.IMREAD_COLOR)
-    else:
-        contoh = sorted(f[:-4] for f in os.listdir(f'{MODEL}/contoh'))
-        pilih = st.selectbox('Pilih foto', contoh, index=contoh.index('rak buku tingkat 1 dan 2'),
-                             label_visibility='collapsed', format_func=str.capitalize)
-        foto = gambar(f'{MODEL}/contoh/{pilih}.jpg')
-with c2:
-    book_id = st.selectbox('Buku', [b['id'] for b in urut],
-                           format_func=lambda i: f"{books[i]['title']} · {books[i]['author']}")
-with c3:
-    metode = st.segmented_control('Metode', ['SIFT', 'ORB'], default='SIFT') or 'SIFT'
-    metode = metode.lower()
+def link(**ubah):
+    q = {k: v for k, v in ubah.items() if v not in (None, '')}
+    return '?' + urlencode(q) if q else '?'
 
-st.markdown('<hr class="rule">', unsafe_allow_html=True)
 
-tab_cari, tab_rak, tab_katalog = st.tabs(['Cari buku', 'Isi rak', 'Katalog'])
+model, books, genres = muat()
+kam = kamera_state()
+qp = st.query_params
+halaman = qp.get('p', 'katalog')
 
-# katalog (tidak butuh foto)
-with tab_katalog:
-    q = st.text_input('Cari', placeholder='Judul atau penulis', label_visibility='collapsed')
-    daftar = [b for b in urut if q.lower() in (b['title'] + ' ' + b['author']).lower()]
-    for start in range(0, len(daftar), 6):
-        cols = st.columns(6, gap='medium')
-        for col, b in zip(cols, daftar[start:start + 6]):
-            with col:
-                st.image(rgb(sampul(f"{MODEL}/covers/{b['cover']}")), width='stretch')
-                st.markdown(f"<div class='cover-caption'>{esc(b['title'])}<br><small>{esc(b['author'])}</small></div>",
-                            unsafe_allow_html=True)
-    if not daftar:
-        st.caption('Tidak ada buku yang cocok.')
+st.markdown(css(), unsafe_allow_html=True)
+html_md(f"""
+<header class="masthead"><div class="masthead-inner">
+  <a class="wordmark" href="?" target="_self">Pustaka<span>Rak</span></a>
+  <p class="tagline">Katalog perpustakaan yang tahu di rak mana bukunya berdiri.</p>
+  <nav class="nav">
+    <a href="?" target="_self" class="{'on' if halaman in ('katalog', 'buku') else ''}">Katalog</a>
+    <a href="?p=kamera" target="_self" class="{'on' if halaman == 'kamera' else ''}">Kamera rak</a>
+  </nav>
+</div></header>
+""")
 
-if foto is None:
-    with tab_cari:
-        st.caption('Unggah atau ambil foto rak dulu.')
-    with tab_rak:
-        st.caption('Unggah atau ambil foto rak dulu.')
-    st.stop()
 
-key = hashlib.md5(foto.tobytes()).hexdigest() + metode
-kecil, fitur, hasil_audit = analisis(key, foto, metode)
+# katalog
+def halaman_katalog():
+    q = qp.get('q', '')
+    huruf = qp.get('huruf', '')
+    genre = qp.get('genre', '')
 
-# cari buku
-with tab_cari:
-    b = books[book_id]
-    h = rak.cocokkan(model[book_id][metode], fitur)
-    kiri, kanan = st.columns([1, 2.4], gap='large')
-    with kiri:
-        st.image(rgb(sampul(f"{MODEL}/covers/{b['cover']}")), width='stretch')
-        st.markdown(f"""
-<div class="book-title">{esc(b['title'])}</div>
-<div class="book-author">{esc(b['author'])}</div>
-<div class="meta">
-  <span>Genre</span><span>{esc(b.get('genre'))}</span>
-  <span>Terbit</span><span>{esc(b.get('year'))}</span>
-  <span>Rak</span><span>Tingkat {esc(b['shelf'])}</span>
-</div>
-<div class="synopsis">{esc(b.get('synopsis') or '')}</div>
-""", unsafe_allow_html=True)
+    kiri, kanan = st.columns([1.9, 1])
+    kiri.markdown('<div class="cat-head-left"><p class="kicker">Koleksi</p><div class="h1">Semua buku</div></div>',
+                  unsafe_allow_html=True)
     with kanan:
-        if h['found']:
-            teks = f"Ada di {rak.posisi(h['poly'], kecil.shape[1])} foto"
-            warna = '#1F5C3A'
+        baru = st.text_input('Cari judul atau penulis', value=q, placeholder='Cari judul atau penulis',
+                             label_visibility='collapsed')
+    if baru != q:
+        if baru:
+            st.query_params['q'] = baru
         else:
-            teks = 'Tidak ditemukan di foto ini'
-            warna = '#B4532A'
-        st.markdown(f"""
-<div class="status"><span class="dot" style="background:{warna}"></span>{teks}</div>
-<div class="stats">
-  <div class="stat"><b>{h['inlier']}</b><span>inlier RANSAC</span></div>
-  <div class="stat"><b>{h['good']}</b><span>lolos ratio test</span></div>
-  <div class="stat"><b>{len(fitur['pts'])}</b><span>keypoint di foto</span></div>
+            del st.query_params['q']
+        st.rerun()
+
+    semua = sorted(books.values(), key=lambda b: sort_key(b['title']))
+    ada_huruf = {sort_key(b['title'])[:1].upper() for b in semua}
+    alpha = [f'<a href="{link(q=q, genre=genre)}" target="_self" class="all {"on" if not huruf else ""}">Semua</a>']
+    for L in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ':
+        if L in ada_huruf:
+            alpha.append(f'<a href="{link(q=q, genre=genre, huruf=L)}" target="_self" class="{"on" if L == huruf else ""}">{L}</a>')
+        else:
+            alpha.append(f'<span>{L}</span>')
+    chips = []
+    for g in genres:
+        n = sum(1 for b in semua if b['genre'] == g)
+        if not n:
+            continue
+        target = '' if genre == g else g
+        chips.append(f'<a href="{link(q=q, huruf=huruf, genre=target)}" target="_self" '
+                     f'class="{"on" if genre == g else ""}">{esc(g)}<span>{n}</span></a>')
+
+    daftar = [b for b in semua
+              if (not q or q.lower() in b['title'].lower() or q.lower() in b['author'].lower())
+              and (not huruf or sort_key(b['title'])[:1].upper() == huruf)
+              and (not genre or b['genre'] == genre)]
+    reset = '<a class="linkish" href="?" target="_self">Hapus saringan</a>' if (q or huruf or genre) else ''
+    kartu = ''.join(f"""
+<a class="card" href="{link(p='buku', id=b['id'])}" target="_self">
+  <div class="cover"><img src="{sampul(b['slug'])}" alt="Sampul {esc(b['title'])}"></div>
+  <p class="t">{esc(b['title'])}</p><p class="a">{esc(b['author'])}</p><p class="g">{esc(b['genre'] or '')}</p>
+</a>""" for b in daftar)
+    kosong = '' if daftar else '<p class="empty">Tidak ada buku yang cocok dengan saringan ini.</p>'
+    html_md(f"""
+<div class="filters"><div class="alpha">{''.join(alpha)}</div><div class="genres">{''.join(chips)}</div></div>
+<p class="result-line"><span>{len(daftar)} dari {len(books)} buku</span>{reset}</p>
+<div class="grid">{kartu}</div>{kosong}
+""")
+
+
+# detail buku dan hasil cari di rak
+TAB_NOTE = {
+    'result': 'Foto terbaru dari kamera rak. Area buku hasil homografi RANSAC dibiarkan terang, sisanya digelapkan.',
+    'map': 'Hasil segmentasi klasik: foto diluruskan (rektifikasi), papan rak dideteksi dari garis horizontal panjang, '
+           'lalu garis batas punggung buku (merah) dari gabungan garis tepi, proyeksi Sobel, dan perubahan warna. '
+           'Garis cyan mengapit buku yang dicari.',
+    'matches': 'Kiri: punggung buku referensi. Kanan: foto rak. Garis hijau adalah pasangan fitur SIFT yang lolos RANSAC '
+               '(inlier), garis merah tipis adalah pasangan yang ditolak.',
+}
+
+
+def tetangga(book_id, poly, a):
+    H = a['seg']['H']
+    tinggi = a['seg']['rect'].shape[0]
+
+    def pusat(p):
+        return cv2.perspectiveTransform(np.float32(p).mean(0).reshape(1, 1, 2), H).reshape(2)
+
+    t = pusat(poly)
+    lain = []
+    for i, r in a['audit'].items():
+        if i == book_id or not r['found']:
+            continue
+        c = pusat(r['poly'])
+        if abs(c[1] - t[1]) <= 0.25 * tinggi:      # hanya buku di tingkat yang sama
+            lain.append((float(c[0]), i))
+    kiri = max((o for o in lain if o[0] < t[0]), default=None)
+    kanan = min((o for o in lain if o[0] > t[0]), default=None)
+    return (books[kiri[1]]['title'] if kiri else None), (books[kanan[1]]['title'] if kanan else None)
+
+
+def halaman_buku():
+    try:
+        book_id = int(qp.get('id'))
+        b = books[book_id]
+    except (TypeError, ValueError, KeyError):
+        st.markdown('<p class="empty">Buku tidak ditemukan di katalog.</p>', unsafe_allow_html=True)
+        return
+    tahun = None
+    if b.get('year'):
+        label = b.get('year_label')
+        tahun = f"{b['year']}" + (f' ({label.lower()})' if label and label != 'Terbit' else '')
+    elif (b.get('year_label') or '').startswith('Ditulis'):
+        tahun = b['year_label']
+
+    def baris(label, nilai):
+        isi = esc(nilai) if nilai else '<span class="muted">tidak tercantum</span>'
+        return f'<dt>{label}</dt><dd>{isi}</dd>'
+
+    cari = qp.get('cari') == '1'
+    sub = f'<p class="subtitle">{esc(b["subtitle"])}</p>' if b.get('subtitle') else ''
+    html_md(f"""
+<a class="back" href="?" target="_self">Kembali ke katalog</a>
+<article class="detail">
+  <div class="detail-cover"><img src="{sampul(b['slug'], 500)}" alt="Sampul {esc(b['title'])}"></div>
+  <div class="detail-body">
+    <p class="kicker">{esc(b['genre'] or '')}</p>
+    <div class="h1">{esc(b['title'])}</div>
+    {sub}
+    <p class="byline">{esc(b['author'])}</p>
+    <dl class="meta">{baris('Penerbit', b.get('publisher'))}{baris('Tahun terbit', tahun)}{baris('Edisi', b.get('edition'))}{baris('Bahasa', b.get('language'))}{baris('Status', 'Tersedia')}</dl>
+    <div class="h3">Sinopsis</div>
+    <p class="synopsis">{esc(b.get('synopsis') or '')}</p>
+    <div class="locate-bar">
+      <a class="primary" href="{link(p='buku', id=book_id, cari=1)}" target="_self">{'Cari lagi' if cari else 'Cari buku ini di rak'}</a>
+      <span class="muted small">Foto dari kamera tiap rak dicocokkan dengan punggung buku ini (SIFT + RANSAC).</span>
+    </div>
+  </div>
+</article>
+""")
+    if cari:
+        hasil_cari(book_id, qp.get('tab', 'result'))
+
+
+def stat(k, v):
+    return f'<div><dt>{k}</dt><dd>{esc(v)}</dd></div>'
+
+
+def hasil_cari(book_id, tab):
+    semua = {c['id']: analisis(kam[c['id']]['sumber']) for c in KAMERA}
+    t0 = time.perf_counter()
+    dicek, best = [], None
+    for c in KAMERA:
+        a = semua[c['id']]
+        h = rak.cocokkan(model[book_id]['sift'], a['fitur'])
+        dicek.append((c, h['inlier']))
+        if h['found'] and (best is None or h['inlier'] > best[1]['inlier']):
+            best = (c, h, a)
+    total = (time.perf_counter() - t0) * 1000
+
+    if best is None:
+        html_md(f"""
+<section class="found"><div class="verdict miss">
+  <div class="h2">Buku tidak terlihat di kamera rak mana pun</div>
+  <p>Kemungkinan sedang dipinjam, diletakkan di tempat lain, atau tertutup buku lain. Jumlah pasangan fitur yang lolos RANSAC di tiap kamera ada di bawah.</p>
+</div><dl class="stats">{''.join(stat(c['label'], f'{n} inlier') for c, n in dicek)}</dl></section>
+""")
+        return
+
+    c, h, a = best
+    kiri, kanan = tetangga(book_id, h['poly'], a)
+    if kiri and kanan:
+        dekat = f'Letaknya di antara {kiri} (kiri) dan {kanan} (kanan).'
+    elif kiri:
+        dekat = f'Letaknya di sebelah kanan {kiri}.'
+    elif kanan:
+        dekat = f'Letaknya di sebelah kiri {kanan}.'
+    else:
+        dekat = ''
+    if tab == 'map':
+        img = sg.gambar_peta(a['seg'], h['poly'])
+    elif tab == 'matches':
+        img = rak.gambar_match(gambar(f"{MODEL}/spines/{books[book_id]['slug']}.jpg"), a['img'], h)
+    else:
+        tab = 'result'
+        img = rak.tandai(a['img'], h['poly'])
+    tabs = ''.join(f'<a href="{link(p="buku", id=book_id, cari=1, tab=k)}" target="_self" class="{"on" if k == tab else ""}">{n}</a>'
+                   for k, n in (('result', 'Foto rak'), ('map', 'Peta punggung buku'), ('matches', 'Pencocokan fitur')))
+    lain = ', '.join(f'{n} inlier' for k, n in dicek if k['id'] != c['id']) or '-'
+    galat = f"{h['galat']:.1f} px" if h['galat'] is not None else '-'
+    stats = (stat('Kamera', c['label'])
+             + stat('Inlier RANSAC', f"{h['inlier']} dari {h['good']}")
+             + stat('Rasio inlier', f"{round(100 * h['inlier'] / max(h['good'], 1))}%")
+             + stat('Galat reproyeksi', galat)
+             + stat('Keypoint rak / referensi', f"{len(a['fitur']['pts'])} / {len(model[book_id]['sift']['pts'])}")
+             + stat('Waktu pencarian', f'{round(total)} ms')
+             + stat('Rektifikasi', f"{a['seg']['mode']}, {a['seg']['sudut']:.1f}°")
+             + stat('Kamera lain', lain))
+    html_md(f"""
+<section class="found">
+  <div class="verdict">
+    <div class="h2">Ada di <em>Rak {c['rack']}, tingkat {c['tier']}</em>, {rak.posisi(h['poly'], a['img'].shape[1])}.</div>
+    <p>{esc(dekat)}</p>
+  </div>
+  <div class="tabs">{tabs}</div>
+  <figure class="stage"><img src="{data_url(img)}" alt="Hasil pencarian"></figure>
+  <p class="tab-note muted small">{TAB_NOTE[tab]}</p>
+  <dl class="stats">{stats}</dl>
+</section>
+""")
+
+
+# kamera rak
+def halaman_kamera():
+    html_md("""
+<div class="page-head">
+  <p class="kicker">Untuk pustakawan</p>
+  <div class="h1">Kamera rak</div>
+  <p class="lede">Setiap tingkat rak punya satu kamera yang memotret raknya. Saat pengunjung mencari buku, foto terbaru dari semua kamera ini yang diperiksa. Untuk demo dan eksperimen, foto kamera bisa diganti dengan foto lain dari dataset (misalnya versi redup, miring, atau flash).</p>
 </div>
-""", unsafe_allow_html=True)
-        st.image(rgb(rak.tandai(kecil, h['poly'] if h['found'] else None)), width='stretch')
-        with st.expander('Pasangan fitur'):
-            spine = gambar(f"{MODEL}/spines/{b['slug']}.jpg")
-            st.image(rgb(rak.gambar_match(spine, kecil, h)), width='stretch')
-            st.caption('Hijau: inlier RANSAC. Merah: match yang dibuang.')
+""")
+    contoh = sorted(f[:-4] for f in os.listdir(f'{MODEL}/contoh'))
+    for c in KAMERA:
+        s = kam[c['id']]
+        a = analisis(s['sumber'])
+        ketemu = sum(r['found'] for r in a['audit'].values())
+        with st.container(key=f"cam_{c['id']}"):
+            st.markdown('<div class="cam-top"></div>', unsafe_allow_html=True)
+            kiri, kanan = st.columns([1.1, 1], gap='large')
+            with kiri:
+                html_md(f"""
+<div class="pics">
+  <figure><img src="{data_url(a['img'], 900)}" alt="Foto kamera {esc(c['label'])}"><figcaption>Foto kamera saat ini</figcaption></figure>
+  <figure><img src="{data_url(sg.gambar_peta(a['seg']), 900)}" alt="Peta punggung buku"><figcaption>Peta punggung buku (segmentasi)</figcaption></figure>
+</div>""")
+            with kanan:
+                diganti = f", diganti {s['diganti']}" if s['diganti'] else ''
+                html_md(f"""
+<p class="kicker">Rak {c['rack']}</p>
+<div class="cam-title">{esc(c['label'])}</div>
+<p class="muted small">Sumber foto: {esc(s['sumber'])}{diganti}</p>
+<p class="facts muted">{ketemu} buku katalog terdeteksi. Segmentasi: {len(a['seg']['kandidat'])} kandidat punggung buku, rektifikasi {a['seg']['mode']} ({a['seg']['sudut']:.1f}°).</p>
+""")
+                pilih = st.selectbox('Ganti dengan foto dari dataset', contoh, index=contoh.index(s['sumber']),
+                                     key=f"pilih_{c['id']}")
+                st.markdown('<div class="spacer"></div>', unsafe_allow_html=True)
+                if st.button('Perbarui foto rak', key=f"ganti_{c['id']}", type='primary'):
+                    if pilih != s['sumber']:
+                        s['sumber'] = pilih
+                        s['diganti'] = time.strftime('%Y-%m-%d %H:%M')
+                    st.rerun()
+            st.markdown('<div class="cam-gap"></div>', unsafe_allow_html=True)
 
-# isi rak
-with tab_rak:
-    vis = kecil.copy()
-    ketemu = sorted(i for i, r in hasil_audit.items() if r['found'])
-    for i in ketemu:
-        p = hasil_audit[i]['poly']
-        cv2.polylines(vis, [np.int32(p)], True, (0, 200, 255), 3, cv2.LINE_AA)
-        x, y = p.mean(0)
-        cv2.putText(vis, str(i), (int(x) - 12, int(y)), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 0, 0), 6, cv2.LINE_AA)
-        cv2.putText(vis, str(i), (int(x) - 12, int(y)), cv2.FONT_HERSHEY_SIMPLEX, 1, (255, 255, 255), 2, cv2.LINE_AA)
-    kiri, kanan = st.columns([2.4, 1], gap='large')
-    kiri.image(rgb(vis), width='stretch')
-    with kanan:
-        st.markdown(f"<div class='status'>{len(ketemu)} dari {len(books)} buku terdeteksi</div>", unsafe_allow_html=True)
-        st.markdown("<div class='shelf-list' style='columns:1'>" +
-                    ''.join(f"<div><b>{i:02d}</b>{esc(books[i]['title'])}</div>" for i in ketemu) +
-                    '</div>', unsafe_allow_html=True)
 
-st.markdown("<div class='footer'>Tugas Akhir Computer Vision</div>",
-            unsafe_allow_html=True)
+if halaman == 'kamera':
+    halaman_kamera()
+elif halaman == 'buku':
+    halaman_buku()
+else:
+    halaman_katalog()
+
+html_md("""
+<div class="foot"><p class="muted small">Tugas akhir Computer Vision. Lokasi buku dicari dengan CV klasik: CLAHE, Canny + Hough, rektifikasi homografi, SIFT, ratio test, dan RANSAC. Tanpa deep learning dan tanpa OCR.</p></div>
+""")

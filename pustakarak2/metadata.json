@@ -1,0 +1,286 @@
+{
+ "genres": [
+  "Fiksi Fantasi",
+  "Fiksi Ilmiah",
+  "Sastra Klasik",
+  "Keuangan & Investasi",
+  "Bisnis & Pengembangan Diri",
+  "Filsafat",
+  "Memoar & Sejarah",
+  "Bahasa Inggris",
+  "Teknik",
+  "Komputer & Pemrograman"
+ ],
+ "books": {
+  "technical-drawings": {
+   "subtitle": "Technical drawings in general (ISO Standards Handbook)",
+   "publisher": "ISO (International Organization for Standardization)",
+   "year": 2009,
+   "year_label": "Edisi",
+   "edition": "Edition 2009",
+   "language": "Inggris",
+   "genre": "Teknik",
+   "synopsis": "Kumpulan standar ISO tentang prinsip umum gambar teknik: format dan tata letak lembar gambar, jenis garis, skala, metode proyeksi, serta aturan penulisan dimensi dan toleransi. Dipakai sebagai rujukan di perkuliahan menggambar teknik.",
+   "unverified": [
+    "synopsis"
+   ]
+  },
+  "intelligent-investor": {
+   "subtitle": "Bacaan Wajib Investor Pintar",
+   "publisher": "Akademika",
+   "year": 1949,
+   "year_label": "Terbit pertama",
+   "edition": "Edisi Revisi, terjemahan Indonesia, dengan komentar Jason Zweig",
+   "language": "Indonesia",
+   "genre": "Keuangan & Investasi",
+   "synopsis": "Buku klasik tentang investasi nilai (value investing). Graham membedakan investor defensif dan investor aktif, memperkenalkan konsep margin of safety, dan menekankan disiplin menghadapi naik-turunnya pasar. Edisi ini dilengkapi komentar Jason Zweig untuk konteks pasar modern.",
+   "unverified": [
+    "publisher"
+   ]
+  },
+  "buku-pintar-ielts": {
+   "subtitle": "International English Language Testing System",
+   "publisher": "Bentang",
+   "year": null,
+   "year_label": "Terbit",
+   "edition": null,
+   "language": "Indonesia / Inggris",
+   "genre": "Bahasa Inggris",
+   "synopsis": "Panduan persiapan tes IELTS yang berisi ringkasan materi dan latihan keempat keterampilan (listening, reading, writing, speaking), contoh soal yang sering diujikan, serta tips untuk tes berbasis kertas maupun komputer.",
+   "unverified": [
+    "year"
+   ]
+  },
+  "hp-azkaban": {
+   "subtitle": null,
+   "publisher": "Bloomsbury",
+   "year": 1999,
+   "year_label": "Terbit pertama",
+   "edition": "Paperback Bloomsbury",
+   "language": "Inggris",
+   "genre": "Fiksi Fantasi",
+   "synopsis": "Tahun ketiga Harry di Hogwarts dibayangi kabar kaburnya Sirius Black dari penjara Azkaban, yang konon mengincar Harry. Di tengah penjagaan para Dementor, Harry belajar mantra Patronus dan menemukan kebenaran tentang masa lalu orang tuanya.",
+   "unverified": []
+  },
+  "crime-and-punishment": {
+   "subtitle": null,
+   "publisher": "Wordsworth Classics",
+   "year": 1866,
+   "year_label": "Terbit pertama",
+   "edition": "Wordsworth Classics (terjemahan Inggris)",
+   "language": "Inggris",
+   "genre": "Sastra Klasik",
+   "synopsis": "Raskolnikov, mahasiswa miskin di Sankt-Peterburg, meyakini dirinya berhak melanggar moral demi tujuan besar lalu melakukan pembunuhan. Novel ini mengikuti pergulatan batin, rasa bersalah, dan kejaran penyidik Porfiry hingga ia menghadapi akibat perbuatannya.",
+   "unverified": []
+  },
+  "hp-goblet": {
+   "subtitle": null,
+   "publisher": "Bloomsbury",
+   "year": 2000,
+   "year_label": "Terbit pertama",
+   "edition": "Paperback Bloomsbury",
+   "language": "Inggris",
+   "genre": "Fiksi Fantasi",
+   "synopsis": "Hogwarts menjadi tuan rumah Turnamen Triwizard, dan nama Harry secara misterius keluar dari Piala Api meski ia belum cukup umur. Harry harus melewati tiga tugas berbahaya, sementara kekuatan gelap diam-diam bersiap bangkit.",
+   "unverified": []
+  },
+  "psychology-of-money": {
+   "subtitle": "Pelajaran Abadi Mengenai Kekayaan, Ketamakan, dan Kebahagiaan",
+   "publisher": "Baca",
+   "year": 2020,
+   "year_label": "Terbit pertama",
+   "edition": "Terjemahan Indonesia",
+   "language": "Indonesia",
+   "genre": "Keuangan & Investasi",
+   "synopsis": "Kumpulan esai pendek tentang bagaimana perilaku, bukan kecerdasan, menentukan keberhasilan finansial. Housel membahas peran keberuntungan, kekuatan bunga majemuk, arti cukup, dan mengapa menabung tanpa tujuan khusus tetap penting.",
+   "unverified": []
+  },
+  "top-master-toefl": {
+   "subtitle": "Pursue Your Highest Grammar Score!",
+   "publisher": "Grasindo",
+   "year": null,
+   "year_label": "Terbit",
+   "edition": null,
+   "language": "Indonesia / Inggris",
+   "genre": "Bahasa Inggris",
+   "synopsis": "Buku persiapan TOEFL yang berfokus pada bagian grammar (structure and written expression). Berisi panduan dan tips untuk TOEFL PBT, CBT, dan iBT, materi tata bahasa dasar, serta tambahan sekitar 300 soal latihan.",
+   "unverified": [
+    "year"
+   ]
+  },
+  "richest-man-babylon": {
+   "subtitle": "Orang Terkaya di Babilonia",
+   "publisher": "Gramedia Pustaka Utama",
+   "year": 1926,
+   "year_label": "Terbit pertama",
+   "edition": "Terjemahan Indonesia",
+   "language": "Indonesia",
+   "genre": "Keuangan & Investasi",
+   "synopsis": "Lewat kisah-kisah perumpamaan berlatar Babilonia kuno, buku ini menyampaikan prinsip dasar mengelola uang: sisihkan sebagian penghasilan, kendalikan pengeluaran, buat uang bekerja, dan lindungi harta dari kerugian.",
+   "unverified": [
+    "publisher"
+   ]
+  },
+  "mudah-belajar-python": {
+   "subtitle": "untuk Aplikasi Desktop dan Web",
+   "publisher": "Informatika",
+   "year": null,
+   "year_label": "Terbit",
+   "edition": "Edisi Revisi, disertai CD",
+   "language": "Indonesia",
+   "genre": "Komputer & Pemrograman",
+   "synopsis": "Pengantar pemrograman Python dari dasar: tipe data, struktur kontrol, fungsi, pemrograman berorientasi objek, pengolahan file dan database, hingga membuat GUI (Tkinter, PyQt, wxPython) dan aplikasi web dengan Flask.",
+   "unverified": [
+    "year"
+   ]
+  },
+  "kursus-singkat-bisnis": {
+   "subtitle": null,
+   "publisher": "BIP (Kelompok Gramedia)",
+   "year": null,
+   "year_label": "Terbit",
+   "edition": null,
+   "language": "Indonesia / Inggris",
+   "genre": "Bahasa Inggris",
+   "synopsis": "Panduan ringkas bahasa Inggris untuk keperluan kerja dan bisnis, seperti korespondensi, percakapan di kantor, rapat, dan presentasi, disertai kosakata dan contoh ungkapan yang sering dipakai.",
+   "unverified": [
+    "year",
+    "synopsis"
+   ]
+  },
+  "never-split-the-difference": {
+   "subtitle": "Negotiating As If Your Life Depended On It",
+   "publisher": null,
+   "year": 2016,
+   "year_label": "Terbit pertama",
+   "edition": null,
+   "language": "Inggris",
+   "genre": "Bisnis & Pengembangan Diri",
+   "synopsis": "Mantan negosiator penyanderaan FBI membagikan teknik negosiasi yang ia pakai di lapangan: empati taktis, mirroring, labeling, pertanyaan terkalibrasi, dan mengapa jawaban 'tidak' justru membuka percakapan.",
+   "unverified": [
+    "publisher"
+   ]
+  },
+  "project-hail-mary": {
+   "subtitle": null,
+   "publisher": null,
+   "year": 2021,
+   "year_label": "Terbit pertama",
+   "edition": null,
+   "language": "Inggris",
+   "genre": "Fiksi Ilmiah",
+   "synopsis": "Ryland Grace terbangun sendirian di pesawat antariksa tanpa ingatan tentang siapa dirinya. Perlahan ia sadar sedang menjalankan misi terakhir untuk menyelamatkan Bumi dari zat yang meredupkan Matahari, dan ternyata ia tidak benar-benar sendirian.",
+   "unverified": [
+    "publisher"
+   ]
+  },
+  "meditations": {
+   "subtitle": null,
+   "publisher": "Penguin Classics",
+   "year": null,
+   "year_label": "Ditulis sekitar 170–180 M",
+   "edition": "Penguin Classics (terjemahan Inggris)",
+   "language": "Inggris",
+   "genre": "Filsafat",
+   "synopsis": "Catatan pribadi Kaisar Romawi Marcus Aurelius yang ditulis untuk dirinya sendiri. Berisi renungan Stoik tentang menerima hal yang di luar kendali, bertindak adil, menghadapi kematian, dan menjaga ketenangan batin.",
+   "unverified": []
+  },
+  "homage-to-catalonia": {
+   "subtitle": null,
+   "publisher": "Norris Classics",
+   "year": 1938,
+   "year_label": "Terbit pertama",
+   "edition": "Norris Classics",
+   "language": "Inggris",
+   "genre": "Memoar & Sejarah",
+   "synopsis": "Kesaksian Orwell sebagai sukarelawan milisi POUM dalam Perang Saudara Spanyol: kehidupan di parit, pertikaian antarfaksi kiri di Barcelona, hingga luka tembak yang dialaminya dan pelariannya dari Spanyol.",
+   "unverified": []
+  },
+  "my-inventions": {
+   "subtitle": null,
+   "publisher": "Norris Classics",
+   "year": 1919,
+   "year_label": "Terbit pertama (bersambung)",
+   "edition": "Norris Classics",
+   "language": "Inggris",
+   "genre": "Memoar & Sejarah",
+   "synopsis": "Otobiografi singkat Nikola Tesla yang awalnya terbit bersambung di majalah. Tesla menceritakan masa kecilnya, cara ia membayangkan mesin secara utuh di kepala, dan kisah di balik penemuan motor arus bolak-balik.",
+   "unverified": []
+  },
+  "computer-networking": {
+   "subtitle": "A Top-Down Approach",
+   "publisher": "Pearson",
+   "year": 2017,
+   "year_label": "Edisi ini",
+   "edition": "Seventh Edition, Global Edition",
+   "language": "Inggris",
+   "genre": "Komputer & Pemrograman",
+   "synopsis": "Buku teks jaringan komputer yang membahas protokol dari lapisan aplikasi turun ke lapisan transport, jaringan, link, dan fisik: HTTP, DNS, TCP/UDP, routing IP, Ethernet, jaringan nirkabel, serta keamanan jaringan.",
+   "unverified": [
+    "year"
+   ]
+  },
+  "hp-chamber": {
+   "subtitle": null,
+   "publisher": "Bloomsbury",
+   "year": 1998,
+   "year_label": "Terbit pertama",
+   "edition": "Paperback Bloomsbury",
+   "language": "Inggris",
+   "genre": "Fiksi Fantasi",
+   "synopsis": "Di tahun kedua Harry, murid-murid Hogwarts mendadak ditemukan membatu dan pesan misterius muncul di dinding: Kamar Rahasia telah dibuka. Harry, Ron, dan Hermione menelusuri siapa pewaris Slytherin sebelum korban berikutnya jatuh.",
+   "unverified": []
+  },
+  "hp-philosopher": {
+   "subtitle": null,
+   "publisher": "Bloomsbury",
+   "year": 1997,
+   "year_label": "Terbit pertama",
+   "edition": "Paperback Bloomsbury",
+   "language": "Inggris",
+   "genre": "Fiksi Fantasi",
+   "synopsis": "Pada ulang tahunnya yang kesebelas, Harry mengetahui bahwa ia seorang penyihir dan diundang ke Sekolah Sihir Hogwarts. Bersama sahabat barunya ia mengungkap rahasia Batu Bertuah yang disembunyikan di sekolah itu.",
+   "unverified": []
+  },
+  "electrical-engineering": {
+   "subtitle": null,
+   "publisher": "McGraw-Hill (International Edition)",
+   "year": null,
+   "year_label": "Edisi ini",
+   "edition": "Sixth Edition, International Student Edition",
+   "language": "Inggris",
+   "genre": "Teknik",
+   "synopsis": "Buku teks teknik elektro untuk mahasiswa non-elektro: analisis rangkaian DC dan AC, elektronika analog dan digital, mesin listrik, serta sistem instrumentasi, dengan contoh aplikasi di bidang mesin dan industri.",
+   "unverified": [
+    "year"
+   ]
+  },
+  "groover-manufacturing": {
+   "subtitle": "Materials, Processes, and Systems",
+   "publisher": "Wiley",
+   "year": null,
+   "year_label": "Edisi ini",
+   "edition": "Global Edition, SI Version",
+   "language": "Inggris",
+   "genre": "Teknik",
+   "synopsis": "Buku teks proses manufaktur yang membahas sifat material teknik, proses pengecoran, pembentukan, pemesinan, penyambungan, dan pemrosesan permukaan, hingga sistem produksi serta kendali kualitas.",
+   "unverified": [
+    "year"
+   ]
+  },
+  "langsung-lancar": {
+   "subtitle": null,
+   "publisher": null,
+   "year": null,
+   "year_label": "Terbit",
+   "edition": null,
+   "language": "Indonesia / Inggris",
+   "genre": "Bahasa Inggris",
+   "synopsis": "Buku praktis percakapan bahasa Inggris sehari-hari, formal dan informal, dilengkapi idiom dan ungkapan per tema, ringkasan 16 tenses dengan contoh kalimat, serta daftar regular dan irregular verb.",
+   "unverified": [
+    "publisher",
+    "year"
+   ]
+  }
+ }
+}
