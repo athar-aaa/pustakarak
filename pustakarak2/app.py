@@ -4,7 +4,6 @@ import json
 import os
 import pickle
 import time
-from urllib.parse import urlencode
 
 import cv2
 import numpy as np
@@ -110,94 +109,115 @@ def sort_key(title):
     return t
 
 
-def link(**ubah):
-    q = {k: v for k, v in ubah.items() if v not in (None, '')}
-    return '?' + urlencode(q) if q else '?'
-
-
 model, books, genres = muat()
 kam = kamera_state()
-qp = st.query_params
-halaman = qp.get('p', 'katalog')
+ss = st.session_state
+if 'q' in ss:
+    ss.q = ss.q          # simpan isi pencarian saat pindah halaman
+
+# keadaan halaman disimpan di session_state supaya klik tidak memuat ulang halaman
+if 'hal' not in ss:
+    qp = st.query_params
+    ss.hal = qp.get('p', 'katalog')
+    ss.bid = int(qp['id']) if str(qp.get('id', '')).isdigit() else None
+    ss.cari = qp.get('cari') == '1'
+    ss.tab = qp.get('tab', 'result')
+    ss.huruf = ''
+    ss.genre = ''
+    ss.naik = 0
+
+
+def buka(hal, bid=None, cari=False, tab='result'):
+    pindah = (hal, bid) != (ss.hal, ss.bid)
+    ss.hal, ss.bid, ss.cari, ss.tab = hal, bid, cari, tab
+    if pindah:
+        ss.naik += 1
+    q = {'p': hal} if hal != 'katalog' else {}
+    if bid is not None:
+        q['id'] = bid
+    if cari:
+        q['cari'] = 1
+        if tab != 'result':
+            q['tab'] = tab
+    st.query_params.from_dict(q)
+
+
+def saring(**kw):
+    for k, v in kw.items():
+        ss[k] = v
+
+
+def ke_atas():
+    # gulir ke atas setiap pindah halaman
+    if ss.naik:
+        st.html(f"<script>/*{ss.naik}*/(function(){{var m=document.querySelector('[data-testid=\"stMain\"]');"
+                "if(m)m.scrollTo(0,0);window.scrollTo(0,0);}})();</script>", unsafe_allow_javascript=True)
+
 
 st.markdown(css(), unsafe_allow_html=True)
-html_md(f"""
-<header class="masthead"><div class="masthead-inner">
-  <a class="wordmark" href="?" target="_self">Pustaka<span>Rak</span></a>
-  <p class="tagline">Katalog perpustakaan yang tahu di rak mana bukunya berdiri.</p>
-  <nav class="nav">
-    <a href="?" target="_self" class="{'on' if halaman in ('katalog', 'buku') else ''}">Katalog</a>
-    <a href="?p=kamera" target="_self" class="{'on' if halaman == 'kamera' else ''}">Kamera rak</a>
-  </nav>
-</div></header>
-""")
+with st.container(key='mast'):
+    with st.container(key='mast_in', horizontal=True, vertical_alignment='bottom', gap=None):
+        st.button('Pustaka**Rak**', key='logo', type='tertiary', on_click=buka, args=('katalog',))
+        st.markdown('<p class="tagline">Katalog perpustakaan yang tahu di rak mana bukunya berdiri.</p>',
+                    unsafe_allow_html=True)
+        with st.container(key='nav', horizontal=True, width='content', gap=None):
+            st.button('Katalog', key='nav_kat', on_click=buka, args=('katalog',),
+                      type='primary' if ss.hal in ('katalog', 'buku') else 'tertiary')
+            st.button('Kamera rak', key='nav_cam', on_click=buka, args=('kamera',),
+                      type='primary' if ss.hal == 'kamera' else 'tertiary')
 
 
 # katalog
 def halaman_katalog():
-    q = qp.get('q', '')
-    huruf = qp.get('huruf', '')
-    genre = qp.get('genre', '')
-
-    kiri, kanan = st.columns([1.9, 1])
-    kiri.markdown('<div class="cat-head-left"><p class="kicker">Koleksi</p><div class="h1">Semua buku</div></div>',
-                  unsafe_allow_html=True)
-    with kanan:
-        baru = st.text_input('Cari judul atau penulis', value=q, placeholder='Cari judul atau penulis',
-                             label_visibility='collapsed')
-    if baru != q:
-        if baru:
-            st.query_params['q'] = baru
-        else:
-            del st.query_params['q']
-        st.rerun()
+    with st.container(key='cat_head', horizontal=True, vertical_alignment='bottom', gap=None):
+        st.markdown('<div class="cat-head-left"><p class="kicker">Koleksi</p><div class="h1">Semua buku</div></div>',
+                    unsafe_allow_html=True)
+        st.text_input('Cari judul atau penulis', key='q', placeholder='Cari judul atau penulis',
+                      label_visibility='collapsed')
+    q = ss.get('q', '').strip()
+    huruf, genre = ss.huruf, ss.genre
 
     semua = sorted(books.values(), key=lambda b: sort_key(b['title']))
     ada_huruf = {sort_key(b['title'])[:1].upper() for b in semua}
-    alpha = [f'<a href="{link(q=q, genre=genre)}" target="_self" class="all {"on" if not huruf else ""}">Semua</a>']
-    for L in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ':
-        if L in ada_huruf:
-            alpha.append(f'<a href="{link(q=q, genre=genre, huruf=L)}" target="_self" class="{"on" if L == huruf else ""}">{L}</a>')
-        else:
-            alpha.append(f'<span>{L}</span>')
-    chips = []
-    for g in genres:
-        n = sum(1 for b in semua if b['genre'] == g)
-        if not n:
-            continue
-        target = '' if genre == g else g
-        chips.append(f'<a href="{link(q=q, huruf=huruf, genre=target)}" target="_self" '
-                     f'class="{"on" if genre == g else ""}">{esc(g)}<span>{n}</span></a>')
+    with st.container(key='filters'):
+        with st.container(key='alpha', horizontal=True, gap=None):
+            st.button('Semua', key='h_semua', type='primary' if not huruf else 'tertiary',
+                      on_click=saring, kwargs={'huruf': ''})
+            for L in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ':
+                st.button(L, key=f'h_{L}', type='primary' if L == huruf else 'tertiary',
+                          disabled=L not in ada_huruf, on_click=saring, kwargs={'huruf': L})
+        with st.container(key='genres', horizontal=True, gap=None):
+            for i, g in enumerate(genres):
+                n = sum(1 for b in semua if b['genre'] == g)
+                if n:
+                    st.button(f'{g}&nbsp; `{n}`', key=f'g_{i}', type='primary' if genre == g else 'tertiary',
+                              on_click=saring, kwargs={'genre': '' if genre == g else g})
 
     daftar = [b for b in semua
               if (not q or q.lower() in b['title'].lower() or q.lower() in b['author'].lower())
               and (not huruf or sort_key(b['title'])[:1].upper() == huruf)
               and (not genre or b['genre'] == genre)]
-    reset = '<a class="linkish" href="?" target="_self">Hapus saringan</a>' if (q or huruf or genre) else ''
-    kartu = ''.join(f"""
-<a class="card" href="{link(p='buku', id=b['id'])}" target="_self">
+    with st.container(key='result_line', horizontal=True, vertical_alignment='center', gap=None):
+        st.markdown(f'<p class="muted">{len(daftar)} dari {len(books)} buku</p>', unsafe_allow_html=True)
+        if q or huruf or genre:
+            st.button('Hapus saringan', key='reset', type='tertiary',
+                      on_click=saring, kwargs={'q': '', 'huruf': '', 'genre': ''})
+
+    if not daftar:
+        st.markdown('<p class="empty">Tidak ada buku yang cocok dengan saringan ini.</p>', unsafe_allow_html=True)
+        return
+    with st.container(key='grid'):
+        for b in daftar:
+            with st.container(key=f"card_{b['id']}"):
+                html_md(f"""
+<div class="card">
   <div class="cover"><img src="{sampul(b['slug'])}" alt="Sampul {esc(b['title'])}"></div>
   <p class="t">{esc(b['title'])}</p><p class="a">{esc(b['author'])}</p><p class="g">{esc(b['genre'] or '')}</p>
-</a>""" for b in daftar)
-    kosong = '' if daftar else '<p class="empty">Tidak ada buku yang cocok dengan saringan ini.</p>'
-    html_md(f"""
-<div class="filters"><div class="alpha">{''.join(alpha)}</div><div class="genres">{''.join(chips)}</div></div>
-<p class="result-line"><span>{len(daftar)} dari {len(books)} buku</span>{reset}</p>
-<div class="grid">{kartu}</div>{kosong}
-""")
+</div>""")
+                st.button(b['title'], key=f"buka_{b['id']}", on_click=buka, args=('buku', b['id']))
 
 
 # detail buku dan hasil cari di rak
-TAB_NOTE = {
-    'result': 'Foto terbaru dari kamera rak. Area buku hasil homografi RANSAC dibiarkan terang, sisanya digelapkan.',
-    'map': 'Hasil segmentasi klasik: foto diluruskan (rektifikasi), papan rak dideteksi dari garis horizontal panjang, '
-           'lalu garis batas punggung buku (merah) dari gabungan garis tepi, proyeksi Sobel, dan perubahan warna. '
-           'Garis cyan mengapit buku yang dicari.',
-    'matches': 'Kiri: punggung buku referensi. Kanan: foto rak. Garis hijau adalah pasangan fitur SIFT yang lolos RANSAC '
-               '(inlier), garis merah tipis adalah pasangan yang ditolak.',
-}
-
-
 def tetangga(book_id, poly, a):
     H = a['seg']['H']
     tinggi = a['seg']['rect'].shape[0]
@@ -219,12 +239,11 @@ def tetangga(book_id, poly, a):
 
 
 def halaman_buku():
-    try:
-        book_id = int(qp.get('id'))
-        b = books[book_id]
-    except (TypeError, ValueError, KeyError):
+    b = books.get(ss.bid)
+    if b is None:
         st.markdown('<p class="empty">Buku tidak ditemukan di katalog.</p>', unsafe_allow_html=True)
         return
+    book_id = ss.bid
     tahun = None
     if b.get('year'):
         label = b.get('year_label')
@@ -236,29 +255,27 @@ def halaman_buku():
         isi = esc(nilai) if nilai else '<span class="muted">tidak tercantum</span>'
         return f'<dt>{label}</dt><dd>{isi}</dd>'
 
-    cari = qp.get('cari') == '1'
     sub = f'<p class="subtitle">{esc(b["subtitle"])}</p>' if b.get('subtitle') else ''
-    html_md(f"""
-<a class="back" href="?" target="_self">Kembali ke katalog</a>
-<article class="detail">
-  <div class="detail-cover"><img src="{sampul(b['slug'], 500)}" alt="Sampul {esc(b['title'])}"></div>
-  <div class="detail-body">
-    <p class="kicker">{esc(b['genre'] or '')}</p>
-    <div class="h1">{esc(b['title'])}</div>
-    {sub}
-    <p class="byline">{esc(b['author'])}</p>
-    <dl class="meta">{baris('Penerbit', b.get('publisher'))}{baris('Tahun terbit', tahun)}{baris('Edisi', b.get('edition'))}{baris('Bahasa', b.get('language'))}{baris('Status', 'Tersedia')}</dl>
-    <div class="h3">Sinopsis</div>
-    <p class="synopsis">{esc(b.get('synopsis') or '')}</p>
-    <div class="locate-bar">
-      <a class="primary" href="{link(p='buku', id=book_id, cari=1)}" target="_self">{'Cari lagi' if cari else 'Cari buku ini di rak'}</a>
-      <span class="muted small">Foto dari kamera tiap rak dicocokkan dengan punggung buku ini (SIFT + RANSAC).</span>
-    </div>
-  </div>
-</article>
-""")
-    if cari:
-        hasil_cari(book_id, qp.get('tab', 'result'))
+    st.button('← Kembali ke katalog', key='back', type='tertiary', on_click=buka, args=('katalog',))
+    kiri, kanan = st.columns([1, 2.2], gap='large')
+    kiri.markdown(f'<div class="detail-cover"><img src="{sampul(b["slug"], 500)}" alt="Sampul {esc(b["title"])}"></div>',
+                  unsafe_allow_html=True)
+    with kanan:
+        html_md(f"""
+<div class="detail-body">
+  <p class="kicker">{esc(b['genre'] or '')}</p>
+  <div class="h1">{esc(b['title'])}</div>
+  {sub}
+  <p class="byline">{esc(b['author'])}</p>
+  <dl class="meta">{baris('Penerbit', b.get('publisher'))}{baris('Tahun terbit', tahun)}{baris('Edisi', b.get('edition'))}{baris('Bahasa', b.get('language'))}{baris('Status', 'Tersedia')}</dl>
+  <div class="h3">Sinopsis</div>
+  <p class="synopsis">{esc(b.get('synopsis') or '')}</p>
+</div>""")
+        with st.container(key='locate'):
+            st.button('Cari lagi' if ss.cari else 'Cari buku ini di rak', key='tombol_cari', type='primary',
+                      on_click=buka, args=('buku', book_id, True, ss.tab))
+    if ss.cari:
+        hasil_cari(book_id, ss.tab)
 
 
 def stat(k, v):
@@ -281,7 +298,7 @@ def hasil_cari(book_id, tab):
         html_md(f"""
 <section class="found"><div class="verdict miss">
   <div class="h2">Buku tidak terlihat di kamera rak mana pun</div>
-  <p>Kemungkinan sedang dipinjam, diletakkan di tempat lain, atau tertutup buku lain. Jumlah pasangan fitur yang lolos RANSAC di tiap kamera ada di bawah.</p>
+  <p>Mungkin sedang dipinjam atau diletakkan di rak lain.</p>
 </div><dl class="stats">{''.join(stat(c['label'], f'{n} inlier') for c, n in dicek)}</dl></section>
 """)
         return
@@ -303,8 +320,6 @@ def hasil_cari(book_id, tab):
     else:
         tab = 'result'
         img = rak.tandai(a['img'], h['poly'])
-    tabs = ''.join(f'<a href="{link(p="buku", id=book_id, cari=1, tab=k)}" target="_self" class="{"on" if k == tab else ""}">{n}</a>'
-                   for k, n in (('result', 'Foto rak'), ('map', 'Peta punggung buku'), ('matches', 'Pencocokan fitur')))
     lain = ', '.join(f'{n} inlier' for k, n in dicek if k['id'] != c['id']) or '-'
     galat = f"{h['galat']:.1f} px" if h['galat'] is not None else '-'
     stats = (stat('Kamera', c['label'])
@@ -321,11 +336,14 @@ def hasil_cari(book_id, tab):
     <div class="h2">Ada di <em>Rak {c['rack']}, tingkat {c['tier']}</em>, {rak.posisi(h['poly'], a['img'].shape[1])}.</div>
     <p>{esc(dekat)}</p>
   </div>
-  <div class="tabs">{tabs}</div>
-  <figure class="stage"><img src="{data_url(img)}" alt="Hasil pencarian"></figure>
-  <p class="tab-note muted small">{TAB_NOTE[tab]}</p>
-  <dl class="stats">{stats}</dl>
-</section>
+</section>""")
+    with st.container(key='tabs', horizontal=True, gap=None):
+        for k, n in (('result', 'Foto rak'), ('map', 'Peta punggung buku'), ('matches', 'Pencocokan fitur')):
+            st.button(n, key=f'tab_{k}', type='primary' if k == tab else 'tertiary',
+                      on_click=buka, args=('buku', book_id, True, k))
+    html_md(f"""
+<figure class="stage"><img src="{data_url(img)}" alt="Hasil pencarian"></figure>
+<dl class="stats">{stats}</dl>
 """)
 
 
@@ -335,7 +353,6 @@ def halaman_kamera():
 <div class="page-head">
   <p class="kicker">Untuk pustakawan</p>
   <div class="h1">Kamera rak</div>
-  <p class="lede">Setiap tingkat rak punya satu kamera yang memotret raknya. Saat pengunjung mencari buku, foto terbaru dari semua kamera ini yang diperiksa. Untuk demo dan eksperimen, foto kamera bisa diganti dengan foto lain dari dataset (misalnya versi redup, miring, atau flash).</p>
 </div>
 """)
     contoh = sorted(f[:-4] for f in os.listdir(f'{MODEL}/contoh'))
@@ -350,7 +367,7 @@ def halaman_kamera():
                 html_md(f"""
 <div class="pics">
   <figure><img src="{data_url(a['img'], 900)}" alt="Foto kamera {esc(c['label'])}"><figcaption>Foto kamera saat ini</figcaption></figure>
-  <figure><img src="{data_url(sg.gambar_peta(a['seg']), 900)}" alt="Peta punggung buku"><figcaption>Peta punggung buku (segmentasi)</figcaption></figure>
+  <figure><img src="{data_url(sg.gambar_peta(a['seg']), 900)}" alt="Peta punggung buku"><figcaption>Peta punggung buku</figcaption></figure>
 </div>""")
             with kanan:
                 diganti = f", diganti {s['diganti']}" if s['diganti'] else ''
@@ -358,7 +375,7 @@ def halaman_kamera():
 <p class="kicker">Rak {c['rack']}</p>
 <div class="cam-title">{esc(c['label'])}</div>
 <p class="muted small">Sumber foto: {esc(s['sumber'])}{diganti}</p>
-<p class="facts muted">{ketemu} buku katalog terdeteksi. Segmentasi: {len(a['seg']['kandidat'])} kandidat punggung buku, rektifikasi {a['seg']['mode']} ({a['seg']['sudut']:.1f}°).</p>
+<p class="facts muted">{ketemu} buku terdeteksi di foto ini.</p>
 """)
                 pilih = st.selectbox('Ganti dengan foto dari dataset', contoh, index=contoh.index(s['sumber']),
                                      key=f"pilih_{c['id']}")
@@ -371,13 +388,12 @@ def halaman_kamera():
             st.markdown('<div class="cam-gap"></div>', unsafe_allow_html=True)
 
 
-if halaman == 'kamera':
+if ss.hal == 'kamera':
     halaman_kamera()
-elif halaman == 'buku':
+elif ss.hal == 'buku':
     halaman_buku()
 else:
     halaman_katalog()
 
-html_md("""
-<div class="foot"><p class="muted small">Tugas akhir Computer Vision. Lokasi buku dicari dengan CV klasik: CLAHE, Canny + Hough, rektifikasi homografi, SIFT, ratio test, dan RANSAC. Tanpa deep learning dan tanpa OCR.</p></div>
-""")
+st.markdown('<div class="foot"></div>', unsafe_allow_html=True)
+ke_atas()
